@@ -330,16 +330,31 @@ document.addEventListener('DOMContentLoaded', function() {
     applyProjectFilter('all');
     document.documentElement.classList.add('enhanced-filters');
 
-    // Animate skill bars
-    const skillBars = document.querySelectorAll('.skill-progress-bar');
-    
-    function animateSkillBars() {
-        skillBars.forEach(bar => {
-            const progress = bar.getAttribute('data-progress') + '%';
-            bar.style.width = progress;
-        });
+    // Skills evidence: match exact project tags, with explicit spelling aliases.
+    function projectsForSkill(tags, entries) {
+        const keys = tags.split('|').map(normalizeSearch);
+        return entries.filter(entry => entry.technologies.some(tag => keys.includes(tag)));
     }
-    
+
+    for (const skill of document.querySelectorAll('[data-skill-tags]')) {
+        const matches = projectsForSkill(skill.dataset.skillTags, searchEntries);
+        if (!matches.length) continue;
+        const details = document.createElement('details');
+        details.className = 'skill-evidence';
+        const summary = document.createElement('summary');
+        summary.textContent = matches.length + (matches.length === 1 ? ' listed project' : ' listed projects');
+        const list = document.createElement('ul');
+        matches.forEach(entry => {
+            const item = document.createElement('li');
+            const link = document.createElement('a');
+            link.href = '#' + entry.card.id;
+            link.textContent = entry.name;
+            item.append(link);
+            list.append(item);
+        });
+        details.append(summary, list);
+        skill.append(details);
+    }
 
     // Share a stable project link without including arbitrary query parameters.
     function revealLinkedProject() {
@@ -510,15 +525,12 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Intersection Observer for animations
-    const skillSection = document.querySelector('.skills');
     const aboutSection = document.querySelector('.about');
     
     const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
-                if (entry.target === skillSection) {
-                    animateSkillBars();
-                } else if (entry.target === aboutSection) {
+                if (entry.target === aboutSection) {
                     animateStatNumbers();
                 }
                 observer.unobserve(entry.target);
@@ -526,14 +538,12 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }, { threshold: 0.5 });
     
-    observer.observe(skillSection);
     observer.observe(aboutSection);
 
     function applyMotionPreference() {
         document.documentElement.classList.toggle('motion-enabled', !reducedMotion.matches);
         if (!reducedMotion.matches) return;
         revealOnScroll();
-        animateSkillBars();
         finishStatNumbers();
         // Stop the decorative particle renderer if it was already initialized.
         const particleInstances = Array.isArray(window.pJSDom) ? [...window.pJSDom] : [];

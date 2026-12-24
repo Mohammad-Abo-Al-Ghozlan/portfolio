@@ -4,7 +4,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const read = p => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 const script = read('script.js');
-const code = script.slice(script.indexOf('    // Project filtering:'), script.indexOf('    // Animate skill bars'));
+const code = script.slice(script.indexOf('    // Project filtering:'), script.indexOf('    // Skills evidence'));
 const control = () => ({ value:'', hidden:true, handlers:{}, addEventListener(k, fn){ this.handlers[k]=fn; }, dispatch(k){ this.handlers[k](); } });
 const buttons = ['all','web','mobile','ecommerce','none'].map(filter => ({
   dataset:{filter},attrs:{},classList:{toggle(){}},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,fn){this.click=fn}
