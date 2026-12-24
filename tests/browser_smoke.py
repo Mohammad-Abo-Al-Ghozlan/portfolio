@@ -78,6 +78,7 @@ def run():
                 page = context.new_page()
                 page.goto(origin + "/", wait_until="domcontentloaded")
                 expect(page.locator("h1")).to_be_visible()
+                assert page.locator(".timeline-item").evaluate_all("(nodes) => nodes.every(node => getComputedStyle(node).opacity === '1')")
                 assert page.locator(".stat-number").evaluate_all("(nodes) => nodes.every(node => node.textContent.trim() === node.dataset.count)")
                 context.close()
                 browser.close()
