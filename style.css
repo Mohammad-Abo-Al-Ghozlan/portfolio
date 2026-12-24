@@ -1580,7 +1580,8 @@ footer {
     }
     header, footer, .skip-link, .cursor, .cursor-follower, #particles-js,
     .hero-image, .hero-buttons, .project-img, .project-search, .project-filters,
-    .project-results, .project-links, .contact-form, .back-to-top,
+    .project-results, .project-links, .project-permalink, .project-share-status,
+    .contact-form, .back-to-top,
     .timeline::before, .timeline-dot, .skill-progress, .underline {
         display: none !important;
     }
@@ -1637,3 +1638,20 @@ footer {
     .contact-info { width: 100%; }
     a { color: #173869; overflow-wrap: anywhere; }
 }
+
+/* Shareable project anchors */
+.project-links { flex-wrap: wrap; }
+.project-card[id] { scroll-margin-top: 112px; }
+.project-card:focus { outline: 3px solid var(--primary-color); outline-offset: 3px; }
+.project-permalink {
+    display: inline-block;
+    margin-top: 9px;
+    padding: 8px 0;
+    color: var(--primary-color-dark);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.dark-theme .project-permalink { color: #93c5fd; }
+.project-permalink:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 4px; }
+.project-share-status { display: block; font-size: 0.85rem; color: var(--text-color-light); }
+.project-share-status:empty { display: none; }
