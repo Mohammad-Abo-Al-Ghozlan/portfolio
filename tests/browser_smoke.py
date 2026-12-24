@@ -1,0 +1,85 @@
+"""Run deterministic browser smoke checks against a local checkout."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+from playwright.sync_api import expect, sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, *_args):
+        pass
+
+
+def run():
+    with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(ROOT))) as server:
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        origin = f"http://127.0.0.1:{server.server_port}"
+        try:
+            with sync_playwright() as playwright:
+                browser = playwright.chromium.launch(headless=True)
+                for size in [{"width": 1440, "height": 900}, {"width": 390, "height": 844}]:
+                    context = browser.new_context(viewport=size, color_scheme="light", reduced_motion="reduce")
+                    # No real message, personal data, or network request leaves the test origin.
+                    context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(origin + "/") else route.abort())
+                    page = context.new_page()
+                    errors = []
+                    page.on("pageerror", lambda error: errors.append(getattr(error, "stack", None) or str(error)))
+                    page.goto(origin + "/", wait_until="domcontentloaded")
+                    expect(page.locator("#project-results")).to_contain_text("12 projects")
+                    expect(page.locator("h1")).to_be_visible()
+                    assert not page.locator("html").evaluate("(element) => element.classList.contains('motion-enabled')")
+                    assert page.locator(".stat-number").evaluate_all("(nodes) => nodes.every(node => node.textContent.trim() === node.dataset.count)")
+                    assert page.locator(".reveal-left, .reveal-right, .reveal-up").evaluate_all("(nodes) => nodes.every(node => getComputedStyle(node).opacity === '1')")
+                    expect(page.locator("#particles-js canvas")).to_have_count(0)
+
+                    if size["width"] == 390:
+                        menu = page.get_by_role("button", name="Toggle navigation")
+                        menu.click()
+                        expect(menu).to_have_attribute("aria-expanded", "true")
+                        page.keyboard.press("Escape")
+                        expect(menu).to_have_attribute("aria-expanded", "false")
+                        expect(menu).to_be_focused()
+                    page.locator('[data-filter="mobile"]').click()
+                    expect(page.locator("#project-results")).to_contain_text("1 project")
+                    expect(page.locator(".project-card:not([hidden])")).to_have_count(1)
+                    page.locator('[data-filter="all"]').click()
+                    expect(page.locator(".project-card:not([hidden])")).to_have_count(12)
+                    search = page.get_by_role("searchbox", name="Search projects")
+                    search.fill("momento")
+                    expect(page.locator(".project-card:not([hidden])")).to_have_count(1)
+                    page.locator('[data-filter="mobile"]').click()
+                    expect(page.locator("#project-results")).to_contain_text("No projects match your search")
+                    search.fill("")
+                    expect(page.locator(".project-card:not([hidden])")).to_have_count(1)
+                    page.locator('[data-filter="all"]').click()
+                    theme = page.get_by_role("button", name="Dark theme")
+                    expect(theme).to_be_visible()
+                    theme.click()
+                    expect(theme).to_have_attribute("aria-pressed", "true")
+                    page.reload(wait_until="domcontentloaded")
+                    expect(theme).to_have_attribute("aria-pressed", "true")
+                    expect(page.locator("#contactForm")).to_have_count(1)
+                    assert not page.locator("#contactForm").evaluate("(form) => form.checkValidity()")
+                    expect(page.get_by_role("button", name="Continue to WhatsApp")).to_be_enabled()
+                    assert not errors, f"{size}: unexpected JS errors: {errors}"
+                    context.close()
+                    print(f"Portfolio browser smoke passed at {size['width']}px")
+                context = browser.new_context(java_script_enabled=False, viewport={"width": 390, "height": 844})
+                context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(origin + "/") else route.abort())
+                page = context.new_page()
+                page.goto(origin + "/", wait_until="domcontentloaded")
+                expect(page.locator("h1")).to_be_visible()
+                assert page.locator(".stat-number").evaluate_all("(nodes) => nodes.every(node => node.textContent.trim() === node.dataset.count)")
+                context.close()
+                browser.close()
+        finally:
+            server.shutdown()
+            thread.join()
+
+
+if __name__ == "__main__":
+    run()

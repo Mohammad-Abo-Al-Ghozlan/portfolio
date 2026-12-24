@@ -103,29 +103,46 @@ document.addEventListener('DOMContentLoaded', function() {
 
     mobileNavigation.addEventListener('change', () => setMenuOpen(false));
 
-    // Active nav link on scroll
-    const sections = document.querySelectorAll('section');
-    
-    window.addEventListener('scroll', function() {
-        let current = '';
-        
-        sections.forEach(section => {
-            const sectionTop = section.offsetTop;
-            const sectionHeight = section.clientHeight;
-            
-            if (pageYOffset >= sectionTop - 200) {
-                current = section.getAttribute('id');
-            }
-        });
-        
-        navItems.forEach(item => {
-            item.classList.remove('active');
-            if (item.getAttribute('href').substring(1) === current) {
-                item.classList.add('active');
-            }
-        });
-    });
-    
+    // Active nav link on scroll: keep the visual and accessible location in sync.
+    const sectionEntries = Array.from(navItems)
+        .map(link => {
+            const href = link.getAttribute('href');
+            return { link, section: href?.startsWith('#') ? document.getElementById(href.slice(1)) : null };
+        })
+        .filter(entry => entry.section);
+
+    let navigationFrame = null;
+    function updateActiveNavigation() {
+        navigationFrame = null;
+        if (!sectionEntries.length) return;
+        const offset = header.getBoundingClientRect().height + 16;
+        let current = sectionEntries[0];
+        for (const entry of sectionEntries) {
+            if (entry.section.getBoundingClientRect().top <= offset) current = entry;
+        }
+        const root = document.documentElement;
+        if (root.scrollHeight > window.innerHeight && window.scrollY + window.innerHeight >= root.scrollHeight - 2) {
+            current = sectionEntries[sectionEntries.length - 1];
+        }
+        for (const entry of sectionEntries) {
+            const active = entry === current;
+            entry.link.classList.toggle('active', active);
+            if (active) entry.link.setAttribute('aria-current', 'location');
+            else entry.link.removeAttribute('aria-current');
+        }
+    }
+
+    function scheduleNavigationUpdate() {
+        if (navigationFrame !== null) return;
+        navigationFrame = window.requestAnimationFrame(updateActiveNavigation);
+    }
+
+    window.addEventListener('scroll', scheduleNavigationUpdate, { passive: true });
+    window.addEventListener('resize', scheduleNavigationUpdate);
+    window.addEventListener('hashchange', scheduleNavigationUpdate);
+    window.addEventListener('load', scheduleNavigationUpdate);
+    updateActiveNavigation();
+
     // Theme preference: native toggle, system fallback, resilient persistence.
     const themeToggle = document.querySelector('.theme-toggle');
     const body = document.body;
@@ -142,8 +159,8 @@ document.addEventListener('DOMContentLoaded', function() {
         body.classList.toggle('dark-theme', dark);
         themeToggle.setAttribute('aria-pressed', String(dark));
         themeToggle.innerHTML = dark
-            ? '<i class="fas fa-sun" aria-hidden="true"></i>'
-            : '<i class="fas fa-moon" aria-hidden="true"></i>';
+            ? '<span class="theme-symbol" aria-hidden="true">☀</span>'
+            : '<span class="theme-symbol" aria-hidden="true">☾</span>';
     }
 
     renderTheme(explicitTheme ? explicitTheme === 'dark' : systemTheme.matches);
@@ -198,32 +215,52 @@ document.addEventListener('DOMContentLoaded', function() {
     window.addEventListener('scroll', revealOnScroll);
     revealOnScroll(); // Initial check
     
-    // Project filtering: exact category tokens, accessible pressed state and live count.
+    // Project filtering: category and text search with an accessible live count.
     const filterButtons = document.querySelectorAll('.filter-btn');
     const projectCards = document.querySelectorAll('.project-card');
     const projectResults = document.getElementById('project-results');
+    const projectSearch = document.getElementById('project-search');
+    const projectSearchControl = document.getElementById('project-search-control');
+    let selectedFilter = 'all';
+
+    function normalizeSearch(text) {
+        return String(text || '').normalize('NFKD')
+            .replace(/\p{M}/gu, '').toLowerCase().trim();
+    }
+
+    const searchEntries = Array.from(projectCards).map(card => ({
+        card,
+        categories: (card.dataset.category || '').split(/\s+/).filter(Boolean),
+        text: normalizeSearch(Array.from(card.querySelectorAll('.project-info h3, .project-info > p, .project-tech span'))
+            .map(element => element.textContent).join(' '))
+    }));
 
     function applyProjectFilter(filter) {
+        selectedFilter = filter;
+        const terms = normalizeSearch(projectSearch.value).split(/\s+/).filter(Boolean);
         let shown = 0;
         filterButtons.forEach(button => {
             const selected = button.dataset.filter === filter;
             button.classList.toggle('active', selected);
             button.setAttribute('aria-pressed', String(selected));
         });
-        projectCards.forEach(card => {
-            const categories = (card.dataset.category || '').split(/\s+/).filter(Boolean);
-            const visible = filter === 'all' || categories.includes(filter);
+        searchEntries.forEach(({card, categories, text}) => {
+            const categoryMatches = filter === 'all' || categories.includes(filter);
+            const queryMatches = terms.every(term => text.includes(term));
+            const visible = categoryMatches && queryMatches;
             card.hidden = !visible;
             if (visible) shown++;
         });
         projectResults.textContent = shown === 0
-            ? 'No projects match this category.'
+            ? (terms.length ? 'No projects match your search.' : 'No projects match this category.')
             : shown + (shown === 1 ? ' project shown' : ' projects shown');
     }
 
     filterButtons.forEach(button => {
         button.addEventListener('click', () => applyProjectFilter(button.dataset.filter));
     });
+    projectSearch.addEventListener('input', () => applyProjectFilter(selectedFilter));
+    projectSearchControl.hidden = false;
     applyProjectFilter('all');
 
     // Animate skill bars
@@ -309,14 +346,31 @@ document.addEventListener('DOMContentLoaded', function() {
     reducedMotion.addEventListener('change', applyMotionPreference);
     applyMotionPreference();
     
-    // WhatsApp contact handoff: a single, truthful submission path.
+    // WhatsApp contact handoff: validate meaningful input before opening a draft.
     const contactForm = document.getElementById('contactForm');
     if (contactForm) {
+        const limits = { name: 100, email: 254, phone: 40, subject: 120, message: 1200 };
+        const fields = Object.fromEntries(Object.keys(limits).map(id => [id, document.getElementById(id)]));
+        function validateContactField(id) {
+            const field = fields[id];
+            const trimmed = field.value.trim();
+            if (!trimmed) {
+                field.setCustomValidity('Please enter a value, not just spaces.');
+            } else if (trimmed.length > limits[id]) {
+                field.setCustomValidity('Please shorten this field to ' + limits[id] + ' characters.');
+            } else {
+                field.setCustomValidity('');
+            }
+        }
+        for (const id of Object.keys(fields)) {
+            fields[id].addEventListener('input', () => validateContactField(id));
+        }
         contactForm.addEventListener('submit', function(event) {
             event.preventDefault();
+            for (const id of Object.keys(fields)) validateContactField(id);
             if (!contactForm.reportValidity()) return;
 
-            const read = id => document.getElementById(id).value.trim();
+            const read = id => fields[id].value.trim();
             const message = [
                 'Contact inquiry',
                 'Name: ' + read('name'),
