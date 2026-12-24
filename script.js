@@ -240,6 +240,10 @@ document.addEventListener('DOMContentLoaded', function() {
     const projectResults = document.getElementById('project-results');
     const projectSearch = document.getElementById('project-search');
     const projectSearchControl = document.getElementById('project-search-control');
+    const projectTechnology = document.getElementById('project-technology');
+    const projectOrder = document.getElementById('project-order');
+    const projectClear = document.getElementById('project-clear');
+    const projectGrid = document.querySelector('.projects-grid');
     let selectedFilter = 'all';
 
     function normalizeSearch(text) {
@@ -247,12 +251,42 @@ document.addEventListener('DOMContentLoaded', function() {
             .replace(/\p{M}/gu, '').toLowerCase().trim();
     }
 
-    const searchEntries = Array.from(projectCards).map(card => ({
-        card,
-        categories: (card.dataset.category || '').split(/\s+/).filter(Boolean),
-        text: normalizeSearch(Array.from(card.querySelectorAll('.project-info h3, .project-info > p, .project-tech span'))
-            .map(element => element.textContent).join(' '))
-    }));
+    const searchEntries = Array.from(projectCards).map((card, index) => {
+        const technologies = Array.from(card.querySelectorAll('.project-tech span'), element => element.textContent.trim()).filter(Boolean);
+        return {
+            card,
+            index,
+            name: card.querySelector('.project-info h3')?.textContent.trim() || '',
+            categories: (card.dataset.category || '').split(/\s+/).filter(Boolean),
+            technologies: technologies.map(normalizeSearch),
+            technologyLabels: technologies,
+            text: normalizeSearch(Array.from(card.querySelectorAll('.project-info h3, .project-info > p, .project-tech span'))
+                .map(element => element.textContent).join(' '))
+        };
+    });
+
+    // Derive exact technology values from published project tags, not guessed capabilities.
+    const technologyLabels = new Map();
+    for (const entry of searchEntries) {
+        for (const label of entry.technologyLabels) {
+            const value = normalizeSearch(label);
+            if (!technologyLabels.has(value)) technologyLabels.set(value, label);
+        }
+    }
+    const nameOrder = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
+    for (const [value, label] of [...technologyLabels].sort((a, b) => nameOrder.compare(a[1], b[1]))) {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = label;
+        projectTechnology.append(option);
+    }
+
+    function sortProjects() {
+        const direction = projectOrder.value === 'name-asc' ? 1 : projectOrder.value === 'name-desc' ? -1 : 0;
+        const ordered = [...searchEntries].sort((a, b) =>
+            direction * nameOrder.compare(a.name, b.name) || a.index - b.index);
+        ordered.forEach(entry => projectGrid.append(entry.card));
+    }
 
     function applyProjectFilter(filter) {
         selectedFilter = filter;
@@ -263,15 +297,16 @@ document.addEventListener('DOMContentLoaded', function() {
             button.classList.toggle('active', selected);
             button.setAttribute('aria-pressed', String(selected));
         });
-        searchEntries.forEach(({card, categories, text}) => {
+        searchEntries.forEach(({card, categories, text, technologies}) => {
             const categoryMatches = filter === 'all' || categories.includes(filter);
             const queryMatches = terms.every(term => text.includes(term));
-            const visible = categoryMatches && queryMatches;
+            const technologyMatches = !projectTechnology.value || technologies.includes(projectTechnology.value);
+            const visible = categoryMatches && queryMatches && technologyMatches;
             card.hidden = !visible;
             if (visible) shown++;
         });
         projectResults.textContent = shown === 0
-            ? (terms.length ? 'No projects match your search.' : 'No projects match this category.')
+            ? (terms.length || projectTechnology.value ? 'No projects match your search.' : 'No projects match this category.')
             : shown + (shown === 1 ? ' project shown' : ' projects shown');
     }
 
@@ -279,6 +314,16 @@ document.addEventListener('DOMContentLoaded', function() {
         button.addEventListener('click', () => applyProjectFilter(button.dataset.filter));
     });
     projectSearch.addEventListener('input', () => applyProjectFilter(selectedFilter));
+    projectTechnology.addEventListener('change', () => applyProjectFilter(selectedFilter));
+    projectOrder.addEventListener('change', sortProjects);
+    function resetProjectFilters() {
+        projectSearch.value = '';
+        projectTechnology.value = '';
+        projectOrder.value = 'default';
+        sortProjects();
+        applyProjectFilter('all');
+    }
+    projectClear.addEventListener('click', resetProjectFilters);
     projectSearchControl.hidden = false;
     applyProjectFilter('all');
 
@@ -299,8 +344,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const card = document.getElementById(id);
         if (!card || !card.classList.contains('project-card')) return;
         if (card.hidden) {
-            projectSearch.value = '';
-            applyProjectFilter('all');
+            resetProjectFilters();
         }
         card.classList.add('active');
         card.focus({ preventScroll: true });

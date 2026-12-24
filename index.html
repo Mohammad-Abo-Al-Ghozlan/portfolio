@@ -300,6 +300,21 @@
         <div id="project-search-control" class="project-search" hidden>
           <label for="project-search">Search projects</label>
           <input id="project-search" type="search" placeholder="Search by project or technology" autocomplete="off" aria-controls="project-results" />
+          <div class="project-discovery-options">
+            <div class="project-discovery-field">
+              <label for="project-technology">Technology</label>
+              <select id="project-technology" aria-controls="project-results"><option value="">Any technology</option></select>
+            </div>
+            <div class="project-discovery-field">
+              <label for="project-order">Sort by</label>
+              <select id="project-order" aria-controls="project-results">
+                <option value="default">Portfolio order</option>
+                <option value="name-asc">Name A–Z</option>
+                <option value="name-desc">Name Z–A</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" class="project-clear" id="project-clear">Clear filters</button>
         </div>
         <div class="project-filters" role="group" aria-label="Filter projects">
           <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">All</button>
