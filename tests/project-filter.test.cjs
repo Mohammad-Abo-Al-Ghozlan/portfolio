@@ -25,7 +25,7 @@ const status={}, search=control(), tech=control(), order=control(), clear=contro
 const options=[]; tech.append=el=>options.push(el); order.value='default';
 let cardOrder=cards.slice(); const grid={append(card){cardOrder=cardOrder.filter(x=>x!==card);cardOrder.push(card)}};
 const nodes={'project-results':status,'project-search':search,'project-search-control':panel,'project-technology':tech,'project-order':order,'project-clear':clear};
-vm.runInNewContext(code,{document:{querySelectorAll:s=>s==='.filter-btn'?buttons:cards,querySelector:()=>grid,getElementById:id=>nodes[id],createElement:()=>({})}});
+vm.runInNewContext(code,{document:{documentElement:{classList:{add(){}}},querySelectorAll:s=>s==='.filter-btn'?buttons:cards,querySelector:()=>grid,getElementById:id=>nodes[id],createElement:()=>({})}});
 const shown=()=>cards.filter(x=>!x.hidden).map(x=>x.title);
 assert.equal(panel.hidden,false);
 assert.equal(status.textContent,'5 projects shown');

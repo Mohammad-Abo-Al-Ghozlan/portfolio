@@ -11,7 +11,7 @@ function harness(saved,systemDark,blocked=false){
  const body={classList:{toggle:(k,v)=>dark=v,contains:()=>dark}};
  const localStorage={getItem(){if(blocked)throw Error('blocked');return saved},setItem(k,v){if(blocked)throw Error('blocked');writes.push(v)}};
  const window={matchMedia:()=>({matches:systemDark,addEventListener:(k,f)=>media[k]=f})};
- vm.runInNewContext(code,{document:{body,querySelector:()=>button},localStorage,window});
+ vm.runInNewContext(code,{document:{body,querySelector:()=>button,documentElement:{classList:{add(){}}}},localStorage,window});
  return {dark:()=>dark,attrs,click:()=>handlers.click(),system:v=>media.change({matches:v}),writes};
 }
 let a=harness(null,true);assert.equal(a.dark(),true);assert.equal(a.attrs['aria-pressed'],'true');a.system(false);assert.equal(a.dark(),false);a.click();assert.equal(a.dark(),true);assert.deepEqual(a.writes,['dark']);a.system(false);assert.equal(a.dark(),true);
