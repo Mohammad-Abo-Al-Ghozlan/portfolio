@@ -273,6 +273,45 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
+
+    // Share a stable project link without including arbitrary query parameters.
+    function revealLinkedProject() {
+        const id = location.hash.slice(1);
+        const card = document.getElementById(id);
+        if (!card || !card.classList.contains('project-card')) return;
+        if (card.hidden) {
+            projectSearch.value = '';
+            applyProjectFilter('all');
+        }
+        card.classList.add('active');
+        card.focus({ preventScroll: true });
+        card.scrollIntoView({ behavior: 'instant', block: 'start' });
+    }
+
+    for (const link of document.querySelectorAll('.project-permalink')) {
+        const card = link.closest('.project-card');
+        const status = card.querySelector('.project-share-status');
+        if (!navigator.clipboard?.writeText) continue;
+        link.textContent = 'Copy link';
+        link.setAttribute('aria-label', 'Copy link to ' + card.querySelector('h3').textContent);
+        link.addEventListener('click', async event => {
+            // Keep native open-in-new-tab behavior for modifier keys.
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            const destination = new URL(location.pathname, location.origin);
+            destination.hash = card.id;
+            try {
+                await navigator.clipboard.writeText(destination.href);
+                status.textContent = 'Project link copied.';
+            } catch {
+                location.hash = card.id;
+                status.textContent = 'Could not copy. The project link is in the address bar.';
+            }
+        });
+    }
+    window.addEventListener('hashchange', revealLinkedProject);
+    revealLinkedProject();
+
     // Animated stats are optional; their final values always remain available.
     const statNumbers = document.querySelectorAll('.stat-number');
     const statTimers = new Map();

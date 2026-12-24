@@ -81,6 +81,22 @@ def run():
                     page.emulate_media(media="screen")
                     expect(page.locator(".project-card:not([hidden])")).to_have_count(1)
 
+                    # A direct project URL resolves even if the last view used another filter.
+                    page.goto(origin + "/#project-momento-occasions", wait_until="domcontentloaded")
+                    card = page.locator("#project-momento-occasions")
+                    expect(card).to_be_focused()
+                    expect(card).to_be_visible()
+                    page.locator('[data-filter="mobile"]').click()
+                    expect(card).to_be_hidden()
+                    page.evaluate("location.hash = 'project-swisslife-lb'")
+                    expect(page.locator("#project-swisslife-lb")).to_be_focused()
+                    expect(page.locator("#project-swisslife-lb")).to_be_visible()
+                    # Clipboard stays inside the test browser; never send a link externally.
+                    context.grant_permissions(["clipboard-read", "clipboard-write"], origin=origin)
+                    copy = page.get_by_role("link", name="Copy link to SwissLife LB")
+                    copy.click()
+                    expect(page.locator("#project-swisslife-lb .project-share-status")).to_have_text("Project link copied.")
+                    assert page.evaluate("navigator.clipboard.readText()") == origin + "/#project-swisslife-lb"
                     assert not errors, f"{size}: unexpected JS errors: {errors}"
                     context.close()
                     print(f"Portfolio browser smoke passed at {size['width']}px")
