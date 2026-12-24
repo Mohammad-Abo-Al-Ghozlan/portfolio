@@ -200,32 +200,52 @@ document.addEventListener('DOMContentLoaded', function() {
     window.addEventListener('scroll', revealOnScroll);
     revealOnScroll(); // Initial check
     
-    // Project filtering: exact category tokens, accessible pressed state and live count.
+    // Project filtering: category and text search with an accessible live count.
     const filterButtons = document.querySelectorAll('.filter-btn');
     const projectCards = document.querySelectorAll('.project-card');
     const projectResults = document.getElementById('project-results');
+    const projectSearch = document.getElementById('project-search');
+    const projectSearchControl = document.getElementById('project-search-control');
+    let selectedFilter = 'all';
+
+    function normalizeSearch(text) {
+        return String(text || '').normalize('NFKD')
+            .replace(/\p{M}/gu, '').toLowerCase().trim();
+    }
+
+    const searchEntries = Array.from(projectCards).map(card => ({
+        card,
+        categories: (card.dataset.category || '').split(/\s+/).filter(Boolean),
+        text: normalizeSearch(Array.from(card.querySelectorAll('.project-info h3, .project-info > p, .project-tech span'))
+            .map(element => element.textContent).join(' '))
+    }));
 
     function applyProjectFilter(filter) {
+        selectedFilter = filter;
+        const terms = normalizeSearch(projectSearch.value).split(/\s+/).filter(Boolean);
         let shown = 0;
         filterButtons.forEach(button => {
             const selected = button.dataset.filter === filter;
             button.classList.toggle('active', selected);
             button.setAttribute('aria-pressed', String(selected));
         });
-        projectCards.forEach(card => {
-            const categories = (card.dataset.category || '').split(/\s+/).filter(Boolean);
-            const visible = filter === 'all' || categories.includes(filter);
+        searchEntries.forEach(({card, categories, text}) => {
+            const categoryMatches = filter === 'all' || categories.includes(filter);
+            const queryMatches = terms.every(term => text.includes(term));
+            const visible = categoryMatches && queryMatches;
             card.hidden = !visible;
             if (visible) shown++;
         });
         projectResults.textContent = shown === 0
-            ? 'No projects match this category.'
+            ? (terms.length ? 'No projects match your search.' : 'No projects match this category.')
             : shown + (shown === 1 ? ' project shown' : ' projects shown');
     }
 
     filterButtons.forEach(button => {
         button.addEventListener('click', () => applyProjectFilter(button.dataset.filter));
     });
+    projectSearch.addEventListener('input', () => applyProjectFilter(selectedFilter));
+    projectSearchControl.hidden = false;
     applyProjectFilter('all');
 
     // Animate skill bars
