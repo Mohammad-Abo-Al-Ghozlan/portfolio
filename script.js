@@ -62,25 +62,40 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
     
-    // Mobile menu toggle
+    // Mobile navigation disclosure.
     const hamburger = document.querySelector('.hamburger');
     const navLinks = document.querySelector('.nav-links');
-    
-    hamburger.addEventListener('click', function() {
-        navLinks.classList.toggle('active');
-        hamburger.classList.toggle('active');
-    });
-    
-    // Close mobile menu when clicking on a link
     const navItems = document.querySelectorAll('.nav-links a');
-    
-    navItems.forEach(item => {
-        item.addEventListener('click', function() {
-            navLinks.classList.remove('active');
-            hamburger.classList.remove('active');
-        });
+    const mobileNavigation = window.matchMedia('(max-width: 768px)');
+
+    function setMenuOpen(open) {
+        navLinks.classList.toggle('active', open);
+        hamburger.classList.toggle('active', open);
+        hamburger.setAttribute('aria-expanded', String(open));
+    }
+
+    hamburger.addEventListener('click', function(event) {
+        const open = hamburger.getAttribute('aria-expanded') !== 'true';
+        setMenuOpen(open);
+        // Put keyboard focus inside the newly opened menu.
+        if (open && event.detail === 0) {
+            navItems[0]?.focus();
+        }
     });
-    
+
+    navItems.forEach(item => {
+        item.addEventListener('click', () => setMenuOpen(false));
+    });
+
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape' && hamburger.getAttribute('aria-expanded') === 'true') {
+            setMenuOpen(false);
+            hamburger.focus();
+        }
+    });
+
+    mobileNavigation.addEventListener('change', () => setMenuOpen(false));
+
     // Active nav link on scroll
     const sections = document.querySelectorAll('section');
     
