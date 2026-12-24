@@ -933,7 +933,8 @@
               </div>
               <div class="form-group">
                 <input
-                  type="number"
+                  type="tel"
+                  autocomplete="tel"
                   id="phone"
                   placeholder="Your Phone Number"
                   required
@@ -957,51 +958,12 @@
                 ></textarea>
                 <label for="message">Your Message</label>
               </div>
-              <button type="submit" class="btn primary">Send Message</button>
+              <button type="submit" class="btn primary">Continue to WhatsApp</button>
+              <p class="contact-handoff-note">Opens WhatsApp with your drafted message. You can review and send it there.</p>
+              <noscript><p><a href="https://wa.me/96181985614">Contact me on WhatsApp</a></p></noscript>
             </form>
 
-            <script>
-              document
-                .getElementById("contactForm")
-                .addEventListener("submit", function (e) {
-                  e.preventDefault();
 
-                  // Get form values
-                  const name = document.getElementById("name").value;
-                  const email = document.getElementById("email").value;
-                  const phone = document.getElementById("phone").value;
-                  const subject = document.getElementById("subject").value;
-                  const message = document.getElementById("message").value;
-
-                  // Format message for WhatsApp
-                  const whatsappMessage =
-                    `*New Contact Form Submission*%0A%0A` +
-                    `*Name:* ${name}%0A` +
-                    `*Email:* ${email}%0A` +
-                    `*Phone:* ${phone}%0A` +
-                    `*Subject:* ${subject}%0A%0A` +
-                    `*Message:*%0A${message}`;
-
-                  // Create WhatsApp link with your number (81985614)
-                  const whatsappLink = `https://wa.me/81985614?text=${whatsappMessage}`;
-
-                  // Open WhatsApp in a new tab
-                  window.open(whatsappLink, "_blank");
-
-                  // Show success message
-                  document.getElementById("successMessage").style.display =
-                    "block";
-
-                  // Reset form
-                  this.reset();
-
-                  // Hide success message after 3 seconds
-                  setTimeout(function () {
-                    document.getElementById("successMessage").style.display =
-                      "none";
-                  }, 3000);
-                });
-            </script>
           </div>
         </div>
       </div>
