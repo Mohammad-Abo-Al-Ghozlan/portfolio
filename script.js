@@ -149,8 +149,8 @@ document.addEventListener('DOMContentLoaded', function() {
         body.classList.toggle('dark-theme', dark);
         themeToggle.setAttribute('aria-pressed', String(dark));
         themeToggle.innerHTML = dark
-            ? '<i class="fas fa-sun" aria-hidden="true"></i>'
-            : '<i class="fas fa-moon" aria-hidden="true"></i>';
+            ? '<span class="theme-symbol" aria-hidden="true">☀</span>'
+            : '<span class="theme-symbol" aria-hidden="true">☾</span>';
     }
 
     renderTheme(explicitTheme ? explicitTheme === 'dark' : systemTheme.matches);

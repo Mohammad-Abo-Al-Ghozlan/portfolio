@@ -18,4 +18,7 @@ let a=harness(null,true);assert.equal(a.dark(),true);assert.equal(a.attrs['aria-
 let b=harness('light',true);assert.equal(b.dark(),false);b.click();assert.equal(b.dark(),true);
 let c=harness(null,false,true);c.click();assert.equal(c.dark(),true);assert.equal(c.attrs['aria-pressed'],'true');
 assert.match(read('index.html'),/<button type="button" class="theme-toggle" aria-label="Dark theme" aria-pressed="false">/);
+assert.match(read('index.html'),/class="theme-symbol" aria-hidden="true">☾/);
+assert.match(code,/theme-symbol.*☀/);
+assert.match(read('style.css'),/\.theme-toggle\s*\{[\s\S]*?min-width: 44px;[\s\S]*?min-height: 44px;/);
 console.log('Theme: system fallback/change, explicit preference, storage denial, accessible state PASS');
