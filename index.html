@@ -882,13 +882,13 @@
           <div class="contact-form reveal-right">
             <form id="contactForm">
               <div class="form-group">
-                <input type="text" id="name" placeholder="Your Name" required />
+                <input type="text" id="name" autocomplete="name" maxlength="100" placeholder="Your Name" required />
                 <label for="name">Your Name</label>
               </div>
               <div class="form-group">
                 <input
                   type="email"
-                  id="email"
+                  id="email" autocomplete="email" maxlength="254"
                   placeholder="Your Email"
                   required
                 />
@@ -898,7 +898,7 @@
                 <input
                   type="tel"
                   autocomplete="tel"
-                  id="phone"
+                  id="phone" maxlength="40"
                   placeholder="Your Phone Number"
                   required
                 />
@@ -907,7 +907,7 @@
               <div class="form-group">
                 <input
                   type="text"
-                  id="subject"
+                  id="subject" maxlength="120"
                   placeholder="Subject"
                   required
                 />
@@ -915,7 +915,7 @@
               </div>
               <div class="form-group">
                 <textarea
-                  id="message"
+                  id="message" maxlength="1200"
                   placeholder="Your Message"
                   required
                 ></textarea>
