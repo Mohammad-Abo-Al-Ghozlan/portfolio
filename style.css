@@ -36,6 +36,24 @@ body.dark-theme {
     --border-color: #334155;
 }
 
+.skip-link {
+    position: fixed;
+    inset-block-start: 12px;
+    inset-inline-start: 12px;
+    z-index: 10000;
+    padding: 12px 18px;
+    color: white;
+    background: #1d4ed8;
+    border-radius: 6px;
+    transform: translateY(-180%);
+}
+
+.skip-link:focus {
+    transform: translateY(0);
+    outline: 3px solid white;
+    outline-offset: 2px;
+}
+
 /* ===== RESET & BASE STYLES ===== */
 * {
     margin: 0;
@@ -235,7 +253,7 @@ header .container {
     color: var(--primary-color);
 }
 
-nav {
+header nav {
     display: flex;
     align-items: center;
 }

@@ -28,6 +28,7 @@
     />
   </head>
   <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     <div class="cursor" aria-hidden="true"></div>
     <div class="cursor-follower" aria-hidden="true"></div>
 
@@ -37,7 +38,7 @@
           <i class="fas fa-code"></i>
           <span>Mo</span>Ghoz
         </div>
-        <nav>
+        <nav aria-label="Primary navigation">
           <button class="hamburger" type="button" aria-label="Toggle navigation"
             aria-controls="primary-navigation" aria-expanded="false">
             <span aria-hidden="true"></span>
@@ -66,6 +67,7 @@
       </div>
     </header>
 
+    <main id="main-content" tabindex="-1">
     <section id="home" class="hero">
       <div id="particles-js"></div>
       <div class="container">
@@ -936,6 +938,8 @@
       </div>
     </section>
 
+    </main>
+
     <footer>
       <div class="container">
         <div class="footer-content">
@@ -943,7 +947,7 @@
             <i class="fas fa-code"></i>
             <span>Mo</span>Ghoz
           </div>
-          <div class="footer-nav">
+          <nav class="footer-nav" aria-label="Footer navigation">
             <ul>
               <li><a href="#home">Home</a></li>
               <li><a href="#about">About</a></li>
@@ -953,7 +957,7 @@
               <li><a href="#education">Education</a></li>
               <li><a href="#contact">Contact</a></li>
             </ul>
-          </div>
+          </nav>
           <div class="footer-social">
             <a
                 href="https://wa.me/96181985614"
