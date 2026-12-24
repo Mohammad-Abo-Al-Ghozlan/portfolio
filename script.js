@@ -1,20 +1,27 @@
 // Wait for the DOM to be fully loaded
 document.addEventListener('DOMContentLoaded', function() {
+    // Respect reduced motion and pointer capabilities throughout the page.
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+
     // Custom cursor
     const cursor = document.querySelector('.cursor');
     const cursorFollower = document.querySelector('.cursor-follower');
     
     document.addEventListener('mousemove', function(e) {
+        if (reducedMotion.matches || !finePointer.matches) return;
         cursor.style.left = e.clientX + 'px';
         cursor.style.top = e.clientY + 'px';
         
         setTimeout(function() {
+        if (reducedMotion.matches || !finePointer.matches) return;
             cursorFollower.style.left = e.clientX + 'px';
             cursorFollower.style.top = e.clientY + 'px';
         }, 100);
     });
     
     document.addEventListener('mousedown', function() {
+        if (reducedMotion.matches || !finePointer.matches) return;
         cursor.style.width = '15px';
         cursor.style.height = '15px';
         cursorFollower.style.width = '40px';
@@ -22,6 +29,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     
     document.addEventListener('mouseup', function() {
+        if (reducedMotion.matches || !finePointer.matches) return;
         cursor.style.width = '10px';
         cursor.style.height = '10px';
         cursorFollower.style.width = '30px';
@@ -33,6 +41,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     links.forEach(link => {
         link.addEventListener('mouseenter', function() {
+        if (reducedMotion.matches || !finePointer.matches) return;
             cursor.style.width = '0';
             cursor.style.height = '0';
             cursorFollower.style.width = '50px';
@@ -42,6 +51,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
         
         link.addEventListener('mouseleave', function() {
+        if (reducedMotion.matches || !finePointer.matches) return;
             cursor.style.width = '10px';
             cursor.style.height = '10px';
             cursorFollower.style.width = '30px';
@@ -161,7 +171,7 @@ document.addEventListener('DOMContentLoaded', function() {
     backToTop.addEventListener('click', function() {
         window.scrollTo({
             top: 0,
-            behavior: 'smooth'
+            behavior: reducedMotion.matches ? 'instant' : 'smooth'
         });
     });
     
@@ -169,6 +179,10 @@ document.addEventListener('DOMContentLoaded', function() {
     const revealElements = document.querySelectorAll('.reveal-left, .reveal-right, .reveal-up');
     
     function revealOnScroll() {
+        if (reducedMotion.matches) {
+            revealElements.forEach(element => element.classList.add('active'));
+            return;
+        }
         revealElements.forEach(element => {
             const elementTop = element.getBoundingClientRect().top;
             const windowHeight = window.innerHeight;
@@ -179,6 +193,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
+    document.documentElement.classList.toggle('motion-enabled', !reducedMotion.matches);
     window.addEventListener('scroll', revealOnScroll);
     revealOnScroll(); // Initial check
     
@@ -220,28 +235,41 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
-    // Animate stats counter
+    // Animated stats are optional; their final values always remain available.
     const statNumbers = document.querySelectorAll('.stat-number');
-    
-    function animateStatNumbers() {
+    const statTimers = new Map();
+
+    function finishStatNumbers() {
         statNumbers.forEach(stat => {
-            const target = parseInt(stat.getAttribute('data-count'));
-            const duration = 2000; // 2 seconds
-            const step = target / (duration / 20); // Update every 20ms
-            let current = 0;
-            
-            const timer = setInterval(() => {
-                current += step;
-                stat.textContent = Math.floor(current);
-                
-                if (current >= target) {
-                    stat.textContent = target;
-                    clearInterval(timer);
-                }
-            }, 20);
+            clearInterval(statTimers.get(stat));
+            statTimers.delete(stat);
+            stat.textContent = stat.dataset.count;
         });
     }
-    
+
+    function animateStatNumbers() {
+        if (reducedMotion.matches) {
+            finishStatNumbers();
+            return;
+        }
+        statNumbers.forEach(stat => {
+            const target = Number(stat.dataset.count);
+            if (!Number.isFinite(target) || target <= 0) return;
+            let frame = 0;
+            const frames = 100;
+            const timer = setInterval(() => {
+                frame++;
+                stat.textContent = Math.round(target * frame / frames);
+                if (frame >= frames || reducedMotion.matches) {
+                    stat.textContent = target;
+                    clearInterval(timer);
+                    statTimers.delete(stat);
+                }
+            }, 20);
+            statTimers.set(stat, timer);
+        });
+    }
+
     // Intersection Observer for animations
     const skillSection = document.querySelector('.skills');
     const aboutSection = document.querySelector('.about');
@@ -261,6 +289,24 @@ document.addEventListener('DOMContentLoaded', function() {
     
     observer.observe(skillSection);
     observer.observe(aboutSection);
+
+    function applyMotionPreference() {
+        document.documentElement.classList.toggle('motion-enabled', !reducedMotion.matches);
+        if (!reducedMotion.matches) return;
+        revealOnScroll();
+        animateSkillBars();
+        finishStatNumbers();
+        // Stop the decorative particle renderer if it was already initialized.
+        const particleInstances = Array.isArray(window.pJSDom) ? [...window.pJSDom] : [];
+        particleInstances.forEach(instance => {
+            const particle = instance?.pJS;
+            if (particle?.canvas?.el?.parentElement?.id === 'particles-js') {
+                particle.fn?.vendors?.destroypJS?.();
+            }
+        });
+    }
+    reducedMotion.addEventListener('change', applyMotionPreference);
+    applyMotionPreference();
     
     // WhatsApp contact handoff: a single, truthful submission path.
     const contactForm = document.getElementById('contactForm');
@@ -287,7 +333,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Initialize particles.js
-    if (document.getElementById('particles-js')) {
+    if (!reducedMotion.matches && document.getElementById('particles-js')) {
         // Check if particlesJS is defined
         if (typeof particlesJS !== 'undefined') {
             particlesJS('particles-js', {
