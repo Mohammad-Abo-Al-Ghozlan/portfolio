@@ -271,6 +271,10 @@ nav {
 }
 
 .theme-toggle {
+    appearance: none;
+    border: 0;
+    padding: 0;
+    background: transparent;
     margin-left: 30px;
     flex-shrink: 0;
     cursor: pointer;
@@ -281,6 +285,11 @@ nav {
 
 .theme-toggle:hover {
     color: var(--primary-color);
+}
+
+.theme-toggle:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 5px;
 }
 
 .hamburger {
