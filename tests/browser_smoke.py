@@ -27,7 +27,7 @@ def run():
                     context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(origin + "/") else route.abort())
                     page = context.new_page()
                     errors = []
-                    page.on("pageerror", lambda error: errors.append(str(error)))
+                    page.on("pageerror", lambda error: errors.append(getattr(error, "stack", None) or str(error)))
                     page.goto(origin + "/", wait_until="domcontentloaded")
                     expect(page.locator("#project-results")).to_contain_text("12 projects")
                     expect(page.locator("h1")).to_be_visible()
@@ -44,6 +44,7 @@ def run():
                     page.locator('[data-filter="all"]').click()
                     expect(page.locator(".project-card:not([hidden])")).to_have_count(12)
                     theme = page.get_by_role("button", name="Dark theme")
+                    expect(theme).to_be_visible()
                     theme.click()
                     expect(theme).to_have_attribute("aria-pressed", "true")
                     page.reload(wait_until="domcontentloaded")
