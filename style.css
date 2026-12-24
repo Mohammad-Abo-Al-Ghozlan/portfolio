@@ -1670,6 +1670,37 @@ footer {
 .project-related button { border: 0; width: 100%; min-height: 44px; text-align: left; background: transparent; color: inherit; text-decoration: underline; cursor: pointer; }
 .project-detail :focus-visible, .project-detail-open:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 3px; }
 
+
+/* Progressive enhancement: only hide fallback navigation once its control is wired. */
+html:not(.enhanced-navigation) header { position: static; padding: 0; }
+html:not(.enhanced-navigation) .hamburger,
+html:not(.enhanced-theme) .theme-toggle,
+html:not(.enhanced-filters) .project-filters,
+html:not(.enhanced-filters) .project-results,
+html:not(.enhanced-contact) #contactForm,
+html.enhanced-contact .contact-fallback { display: none !important; }
+html:not(.enhanced-navigation) .hero { padding-top: 32px; }
+.contact-fallback { padding: 18px; border: 1px solid var(--text-color-light); border-radius: 8px; }
+.contact-fallback a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 768px) {
+    html:not(.enhanced-navigation) header .container { display: block; }
+    html:not(.enhanced-navigation) header nav { display: block; }
+    html:not(.enhanced-navigation) .nav-links {
+        position: static;
+        visibility: visible;
+        width: 100%;
+        height: auto;
+        flex-direction: row;
+        justify-content: flex-start;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 5px 14px;
+        margin-top: 10px;
+        box-shadow: none;
+    }
+    html:not(.enhanced-navigation) .nav-links a { display: inline-flex; min-height: 40px; align-items: center; }
+}
+
 @media print {
     html, body, body.dark-theme {
         --primary-color: #173869;

@@ -121,6 +121,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     mobileNavigation.addEventListener('change', () => setMenuOpen(false));
+    document.documentElement.classList.add('enhanced-navigation');
 
     // Active nav link on scroll: keep the visual and accessible location in sync.
     const sectionEntries = Array.from(navItems)
@@ -192,6 +193,7 @@ document.addEventListener('DOMContentLoaded', function() {
     systemTheme.addEventListener('change', event => {
         if (!explicitTheme) renderTheme(event.matches);
     });
+    document.documentElement.classList.add('enhanced-theme');
 
     // Back to top button
     const backToTop = document.querySelector('.back-to-top');
@@ -326,6 +328,7 @@ document.addEventListener('DOMContentLoaded', function() {
     projectClear.addEventListener('click', resetProjectFilters);
     projectSearchControl.hidden = false;
     applyProjectFilter('all');
+    document.documentElement.classList.add('enhanced-filters');
 
     // Animate skill bars
     const skillBars = document.querySelectorAll('.skill-progress-bar');
@@ -615,6 +618,7 @@ document.addEventListener('DOMContentLoaded', function() {
             // The visitor reviews the draft in WhatsApp; opening is not sending.
             window.location.assign(destination.toString());
         });
+        document.documentElement.classList.add('enhanced-contact');
     }
 
     // Initialize particles.js

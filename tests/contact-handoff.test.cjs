@@ -10,7 +10,7 @@ test('contact drafts validate required values, encode both destinations, and cop
  const copyButton={}, status={}, count={};
  const form={querySelector:()=>copyButton,reportValidity:()=>valid&&Object.values(fields).every(f=>!f.validation),addEventListener:(event,fn)=>{assert.equal(event,'submit');callback=fn}};
  const nodes={contactForm:form,'contact-draft-status':status,'message-count':count,...fields};
- vm.runInNewContext(code,{document:{getElementById:id=>nodes[id]},URL,encodeURIComponent,navigator:{clipboard:{writeText:async t=>{clipboard=t}}},window:{location:{assign:url=>{destination=url;calls++}}}});
+ vm.runInNewContext(code,{document:{getElementById:id=>nodes[id],documentElement:{classList:{add(){}}}},URL,encodeURIComponent,navigator:{clipboard:{writeText:async t=>{clipboard=t}}},window:{location:{assign:url=>{destination=url;calls++}}}});
  const submit=channel=>callback({preventDefault(){},submitter:{value:channel}});
  await submit('whatsapp');assert.equal(calls,1);
  let target=new URL(destination);assert.equal(target.origin,'https://wa.me');assert.equal(target.pathname,'/96181985614');
