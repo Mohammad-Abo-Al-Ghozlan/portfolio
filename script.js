@@ -549,10 +549,20 @@ document.addEventListener('DOMContentLoaded', function() {
     if (contactForm) {
         const limits = { name: 100, email: 254, phone: 40, subject: 120, message: 1200 };
         const fields = Object.fromEntries(Object.keys(limits).map(id => [id, document.getElementById(id)]));
+        const optionalFields = new Set(['email', 'phone']);
+        const status = document.getElementById('contact-draft-status');
+        const count = document.getElementById('message-count');
+        const copyButton = contactForm.querySelector('button[value="copy"]');
+        if (!navigator.clipboard?.writeText) copyButton.hidden = true;
+
+        function updateMessageCount() {
+            count.textContent = fields.message.value.length + ' / ' + limits.message + ' characters';
+        }
+
         function validateContactField(id) {
             const field = fields[id];
             const trimmed = field.value.trim();
-            if (!trimmed) {
+            if (!trimmed && !optionalFields.has(id)) {
                 field.setCustomValidity('Please enter a value, not just spaces.');
             } else if (trimmed.length > limits[id]) {
                 field.setCustomValidity('Please shorten this field to ' + limits[id] + ' characters.');
@@ -561,9 +571,14 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
         for (const id of Object.keys(fields)) {
-            fields[id].addEventListener('input', () => validateContactField(id));
+            fields[id].addEventListener('input', () => {
+                validateContactField(id);
+                status.textContent = '';
+                if (id === 'message') updateMessageCount();
+            });
         }
-        contactForm.addEventListener('submit', function(event) {
+        updateMessageCount();
+        contactForm.addEventListener('submit', async function(event) {
             event.preventDefault();
             for (const id of Object.keys(fields)) validateContactField(id);
             if (!contactForm.reportValidity()) return;
@@ -572,12 +587,29 @@ document.addEventListener('DOMContentLoaded', function() {
             const message = [
                 'Contact inquiry',
                 'Name: ' + read('name'),
-                'Email: ' + read('email'),
-                'Phone: ' + read('phone'),
+                ...(read('email') ? ['Email: ' + read('email')] : []),
+                ...(read('phone') ? ['Phone: ' + read('phone')] : []),
                 'Subject: ' + read('subject'),
                 '',
                 read('message')
             ].join('\n');
+            const channel = event.submitter?.value || 'whatsapp';
+            if (channel === 'copy') {
+                try {
+                    await navigator.clipboard.writeText(message);
+                    status.textContent = 'Inquiry copied. Nothing has been sent.';
+                } catch {
+                    status.textContent = 'Unable to copy. You can still open a WhatsApp or email draft.';
+                }
+                return;
+            }
+            if (channel === 'email') {
+                const subject = read('subject').replace(/[\r\n]+/g, ' ');
+                const address = 'abo.al.ghozlan.mohammad@gmail.com';
+                const body = message.replace(/\r?\n/g, '\r\n');
+                window.location.assign('mailto:' + address + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body));
+                return;
+            }
             const destination = new URL('https://wa.me/96181985614');
             destination.searchParams.set('text', message);
             // The visitor reviews the draft in WhatsApp; opening is not sending.

@@ -897,7 +897,7 @@
               </div>
               <div class="contact-text">
                 <h3>Email</h3>
-                <p>abo.al.ghozlan.mohammad@gmail.com</p>
+                <p><a href="mailto:abo.al.ghozlan.mohammad@gmail.com">abo.al.ghozlan.mohammad@gmail.com</a></p>
               </div>
             </div>
             <div class="contact-item">
@@ -906,7 +906,7 @@
               </div>
               <div class="contact-text">
                 <h3>Phone</h3>
-                <p>+961 81 985 614</p>
+                <p><a href="tel:+96181985614">+961 81 985 614</a></p>
               </div>
             </div>
             <div class="contact-item">
@@ -954,9 +954,8 @@
                   type="email"
                   id="email" autocomplete="email" maxlength="254"
                   placeholder="Your Email"
-                  required
                 />
-                <label for="email">Your Email</label>
+                <label for="email">Your Email (optional)</label>
               </div>
               <div class="form-group">
                 <input
@@ -964,9 +963,8 @@
                   autocomplete="tel"
                   id="phone" maxlength="40"
                   placeholder="Your Phone Number"
-                  required
                 />
-                <label for="phone">Your Phone Number</label>
+                <label for="phone">Your Phone Number (optional)</label>
               </div>
               <div class="form-group">
                 <input
@@ -979,15 +977,21 @@
               </div>
               <div class="form-group">
                 <textarea
-                  id="message" maxlength="1200"
+                  id="message" maxlength="1200" aria-describedby="message-count"
                   placeholder="Your Message"
                   required
                 ></textarea>
                 <label for="message">Your Message</label>
               </div>
-              <button type="submit" class="btn primary">Continue to WhatsApp</button>
-              <p class="contact-handoff-note">Opens WhatsApp with your drafted message. You can review and send it there.</p>
-              <noscript><p><a href="https://wa.me/96181985614">Contact me on WhatsApp</a></p></noscript>
+              <p id="message-count" class="contact-character-count" aria-live="off">0 / 1200 characters</p>
+              <div class="contact-actions">
+                <button type="submit" class="btn primary" value="whatsapp">Continue to WhatsApp</button>
+                <button type="submit" class="btn secondary" value="email">Open email draft</button>
+                <button type="submit" class="contact-copy" value="copy">Copy inquiry</button>
+              </div>
+              <p class="contact-handoff-note">This form prepares a draft on your device. Nothing is sent by this website. Selecting WhatsApp or email opens that service with the draft; review it before deciding to send.</p>
+              <p id="contact-draft-status" role="status"></p>
+              <noscript><p><a href="https://wa.me/96181985614">Contact me on WhatsApp</a> or <a href="mailto:abo.al.ghozlan.mohammad@gmail.com">by email</a>.</p></noscript>
             </form>
 
 
