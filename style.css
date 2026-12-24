@@ -36,6 +36,24 @@ body.dark-theme {
     --border-color: #334155;
 }
 
+.skip-link {
+    position: fixed;
+    inset-block-start: 12px;
+    inset-inline-start: 12px;
+    z-index: 10000;
+    padding: 12px 18px;
+    color: white;
+    background: #1d4ed8;
+    border-radius: 6px;
+    transform: translateY(-180%);
+}
+
+.skip-link:focus {
+    transform: translateY(0);
+    outline: 3px solid white;
+    outline-offset: 2px;
+}
+
 /* ===== RESET & BASE STYLES ===== */
 * {
     margin: 0;
@@ -235,7 +253,7 @@ header .container {
     color: var(--primary-color);
 }
 
-nav {
+header nav {
     display: flex;
     align-items: center;
 }
@@ -1056,17 +1074,7 @@ nav {
     color: var(--text-color-light);
 }
 
-/* Add to timeline styles */
-.timeline-item {
-    opacity: 0;
-    transition: all 0.5s ease;
-    transform: translateY(20px);
-}
-
-.timeline-item.active {
-    opacity: 1;
-    transform: translateY(0);
-}
+/* Timeline items use the shared progressive-enhancement reveal styles. */
 
 /* Update project card hover */
 .project-card:hover {
@@ -1537,7 +1545,7 @@ footer {
     *, *::before, *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
+        transition: none !important;
     }
     #particles-js, .cursor, .cursor-follower { display: none !important; }
     .motion-enabled .reveal-left, .motion-enabled .reveal-right, .motion-enabled .reveal-up {

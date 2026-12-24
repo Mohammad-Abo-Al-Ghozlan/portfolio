@@ -35,6 +35,11 @@ def run():
                     assert page.locator(".stat-number").evaluate_all("(nodes) => nodes.every(node => node.textContent.trim() === node.dataset.count)")
                     assert page.locator(".reveal-left, .reveal-right, .reveal-up").evaluate_all("(nodes) => nodes.every(node => getComputedStyle(node).opacity === '1')")
                     expect(page.locator("#particles-js canvas")).to_have_count(0)
+                    page.keyboard.press("Tab")
+                    skip = page.get_by_role("link", name="Skip to main content")
+                    expect(skip).to_be_focused()
+                    page.keyboard.press("Enter")
+                    expect(page.locator("main")).to_be_focused()
 
                     if size["width"] == 390:
                         menu = page.get_by_role("button", name="Toggle navigation")
@@ -73,6 +78,7 @@ def run():
                 page = context.new_page()
                 page.goto(origin + "/", wait_until="domcontentloaded")
                 expect(page.locator("h1")).to_be_visible()
+                assert page.locator(".timeline-item").evaluate_all("(nodes) => nodes.every(node => getComputedStyle(node).opacity === '1')")
                 assert page.locator(".stat-number").evaluate_all("(nodes) => nodes.every(node => node.textContent.trim() === node.dataset.count)")
                 context.close()
                 browser.close()
