@@ -182,34 +182,34 @@ document.addEventListener('DOMContentLoaded', function() {
     window.addEventListener('scroll', revealOnScroll);
     revealOnScroll(); // Initial check
     
-    // Project filtering
+    // Project filtering: exact category tokens, accessible pressed state and live count.
     const filterButtons = document.querySelectorAll('.filter-btn');
     const projectCards = document.querySelectorAll('.project-card');
-    
-    filterButtons.forEach(button => {
-        button.addEventListener('click', function() {
-            // Remove active class from all buttons
-            filterButtons.forEach(btn => btn.classList.remove('active'));
-            
-            // Add active class to clicked button
-            this.classList.add('active');
-            
-            const filter = this.getAttribute('data-filter');
-            
-            projectCards.forEach(card => {
-                if (filter === 'all') {
-                    card.style.display = 'block';
-                } else {
-                    if (card.getAttribute('data-category').includes(filter)) {
-                        card.style.display = 'block';
-                    } else {
-                        card.style.display = 'none';
-                    }
-                }
-            });
+    const projectResults = document.getElementById('project-results');
+
+    function applyProjectFilter(filter) {
+        let shown = 0;
+        filterButtons.forEach(button => {
+            const selected = button.dataset.filter === filter;
+            button.classList.toggle('active', selected);
+            button.setAttribute('aria-pressed', String(selected));
         });
+        projectCards.forEach(card => {
+            const categories = (card.dataset.category || '').split(/\s+/).filter(Boolean);
+            const visible = filter === 'all' || categories.includes(filter);
+            card.hidden = !visible;
+            if (visible) shown++;
+        });
+        projectResults.textContent = shown === 0
+            ? 'No projects match this category.'
+            : shown + (shown === 1 ? ' project shown' : ' projects shown');
+    }
+
+    filterButtons.forEach(button => {
+        button.addEventListener('click', () => applyProjectFilter(button.dataset.filter));
     });
-    
+    applyProjectFilter('all');
+
     // Animate skill bars
     const skillBars = document.querySelectorAll('.skill-progress-bar');
     
