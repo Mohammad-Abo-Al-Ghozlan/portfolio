@@ -253,29 +253,30 @@ document.addEventListener('DOMContentLoaded', function() {
     observer.observe(skillSection);
     observer.observe(aboutSection);
     
-    // Contact form validation
+    // WhatsApp contact handoff: a single, truthful submission path.
     const contactForm = document.getElementById('contactForm');
-    
     if (contactForm) {
-        contactForm.addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            // Simple validation
-            const name = document.getElementById('name').value;
-            const email = document.getElementById('email').value;
-            const subject = document.getElementById('subject').value;
-            const message = document.getElementById('message').value;
-            
-            if (name && email && subject && message) {
-                // Form is valid, you would normally send the data to a server here
-                alert('Thank you for your message! I will get back to you soon.');
-                contactForm.reset();
-            } else {
-                alert('Please fill in all fields.');
-            }
+        contactForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+            if (!contactForm.reportValidity()) return;
+
+            const read = id => document.getElementById(id).value.trim();
+            const message = [
+                'Contact inquiry',
+                'Name: ' + read('name'),
+                'Email: ' + read('email'),
+                'Phone: ' + read('phone'),
+                'Subject: ' + read('subject'),
+                '',
+                read('message')
+            ].join('\n');
+            const destination = new URL('https://wa.me/96181985614');
+            destination.searchParams.set('text', message);
+            // The visitor reviews the draft in WhatsApp; opening is not sending.
+            window.location.assign(destination.toString());
         });
     }
-    
+
     // Initialize particles.js
     if (document.getElementById('particles-js')) {
         // Check if particlesJS is defined
