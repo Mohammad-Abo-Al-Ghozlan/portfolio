@@ -1258,6 +1258,8 @@ footer {
 
 /* ===== BACK TO TOP BUTTON ===== */
 .back-to-top {
+    border: 0;
+    padding: 0;
     position: fixed;
     bottom: 30px;
     right: 30px;

@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', function() {
         cursor.style.top = e.clientY + 'px';
         
         setTimeout(function() {
-        if (reducedMotion.matches || !finePointer.matches) return;
+            if (reducedMotion.matches || !finePointer.matches) return;
             cursorFollower.style.left = e.clientX + 'px';
             cursorFollower.style.top = e.clientY + 'px';
         }, 100);
@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     links.forEach(link => {
         link.addEventListener('mouseenter', function() {
-        if (reducedMotion.matches || !finePointer.matches) return;
+            if (reducedMotion.matches || !finePointer.matches) return;
             cursor.style.width = '0';
             cursor.style.height = '0';
             cursorFollower.style.width = '50px';
@@ -51,7 +51,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
         
         link.addEventListener('mouseleave', function() {
-        if (reducedMotion.matches || !finePointer.matches) return;
+            if (reducedMotion.matches || !finePointer.matches) return;
             cursor.style.width = '10px';
             cursor.style.height = '10px';
             cursorFollower.style.width = '30px';
@@ -169,6 +169,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     
     backToTop.addEventListener('click', function() {
+        document.getElementById('page-title').focus({ preventScroll: true });
         window.scrollTo({
             top: 0,
             behavior: reducedMotion.matches ? 'instant' : 'smooth'
