@@ -75,17 +75,9 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     hamburger.addEventListener('click', function() {
-        const open = hamburger.getAttribute('aria-expanded') !== 'true';
-        setMenuOpen(open);
-        // Wait for the newly visible links to become focusable. If the menu
-        // closes before the next frame, do not move focus into it.
-        if (open) {
-            requestAnimationFrame(() => {
-                if (hamburger.getAttribute('aria-expanded') === 'true') {
-                    navItems[0]?.focus({ preventScroll: true });
-                }
-            });
-        }
+        setMenuOpen(hamburger.getAttribute('aria-expanded') !== 'true');
+        // The controlled links follow the button in DOM order. Keep focus
+        // on the disclosure button so the next Tab enters the opened menu.
     });
 
     navItems.forEach(item => {

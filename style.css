@@ -284,6 +284,7 @@ nav {
 }
 
 .hamburger {
+    order: 1;
     appearance: none;
     background: transparent;
     border: 0;
