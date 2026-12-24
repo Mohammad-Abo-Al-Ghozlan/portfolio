@@ -7,7 +7,7 @@ const get = p => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 const js=get('script.js'); const menu=js.slice(js.indexOf('    // Mobile navigation disclosure.'),js.indexOf('    // Active nav link on scroll'));
 const btn=element(),nav=element(),first=element(),doc=element(),media=element();btn.setAttribute('aria-expanded','false');
 doc.querySelector=s=>s==='.hamburger'?btn:nav;doc.querySelectorAll=()=>[first];
-vm.runInNewContext(menu,{document:doc,window:{matchMedia:()=>media}});
+vm.runInNewContext(menu,{document:doc,window:{matchMedia:()=>media},requestAnimationFrame:callback=>callback()});
 btn.dispatch('click',{detail:0});assert.equal(btn.attrs['aria-expanded'],'true');assert(nav.classList.contains('active'));assert.equal(first.focusCount,1);
 doc.dispatch('keydown',{key:'Escape'});assert.equal(btn.attrs['aria-expanded'],'false');assert.equal(btn.focusCount,1);
 btn.dispatch('click',{detail:1});first.dispatch('click');assert.equal(btn.attrs['aria-expanded'],'false');
