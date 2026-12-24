@@ -139,6 +139,9 @@ section {
 /* ===== CUSTOM CURSOR ===== */
 .cursor {
     position: fixed;
+    top: 0;
+    left: 0;
+    visibility: hidden;
     width: 10px;
     height: 10px;
     border-radius: 50%;
@@ -152,6 +155,9 @@ section {
 
 .cursor-follower {
     position: fixed;
+    top: 0;
+    left: 0;
+    visibility: hidden;
     width: 30px;
     height: 30px;
     border-radius: 50%;
@@ -159,9 +165,11 @@ section {
     pointer-events: none;
     z-index: 9998;
     transform: translate(-50%, -50%);
-    transition: 0.1s ease;
+    transition: transform 0.1s ease, width 0.2s, height 0.2s, border-width 0.2s, background-color 0.2s;
     opacity: 0.5;
 }
+
+.cursor-active .cursor, .cursor-active .cursor-follower { visibility: visible; }
 
 /* ===== BUTTONS ===== */
 .btn {
