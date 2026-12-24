@@ -280,14 +280,31 @@ document.addEventListener('DOMContentLoaded', function() {
     observer.observe(skillSection);
     observer.observe(aboutSection);
     
-    // WhatsApp contact handoff: a single, truthful submission path.
+    // WhatsApp contact handoff: validate meaningful input before opening a draft.
     const contactForm = document.getElementById('contactForm');
     if (contactForm) {
+        const limits = { name: 100, email: 254, phone: 40, subject: 120, message: 1200 };
+        const fields = Object.fromEntries(Object.keys(limits).map(id => [id, document.getElementById(id)]));
+        function validateContactField(id) {
+            const field = fields[id];
+            const trimmed = field.value.trim();
+            if (!trimmed) {
+                field.setCustomValidity('Please enter a value, not just spaces.');
+            } else if (trimmed.length > limits[id]) {
+                field.setCustomValidity('Please shorten this field to ' + limits[id] + ' characters.');
+            } else {
+                field.setCustomValidity('');
+            }
+        }
+        for (const id of Object.keys(fields)) {
+            fields[id].addEventListener('input', () => validateContactField(id));
+        }
         contactForm.addEventListener('submit', function(event) {
             event.preventDefault();
+            for (const id of Object.keys(fields)) validateContactField(id);
             if (!contactForm.reportValidity()) return;
 
-            const read = id => document.getElementById(id).value.trim();
+            const read = id => fields[id].value.trim();
             const message = [
                 'Contact inquiry',
                 'Name: ' + read('name'),
