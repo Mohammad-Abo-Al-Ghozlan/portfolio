@@ -375,6 +375,102 @@ document.addEventListener('DOMContentLoaded', function() {
     window.addEventListener('hashchange', revealLinkedProject);
     revealLinkedProject();
 
+    // Project details reuse the published card descriptions, images, tags and links.
+    const projectDialog = document.getElementById('project-detail');
+    if (projectDialog && typeof projectDialog.showModal === 'function') {
+        const detailTitle = document.getElementById('project-detail-title');
+        const detailImage = document.getElementById('project-detail-image');
+        const detailDescription = document.getElementById('project-detail-description');
+        const detailTechnologies = document.getElementById('project-detail-technologies');
+        const detailLinks = document.getElementById('project-detail-links');
+        const relatedSection = document.getElementById('project-related');
+        const relatedList = document.getElementById('project-related-list');
+        let dialogOpener = null;
+
+        function textElement(tag, text) {
+            const element = document.createElement(tag);
+            element.textContent = text;
+            return element;
+        }
+
+        function relatedEntries(entry) {
+            return searchEntries
+                .filter(other => other !== entry)
+                .map(other => ({
+                    entry: other,
+                    score: 2 * new Set(other.technologies.filter(tag => entry.technologies.includes(tag))).size
+                        + other.categories.filter(category => entry.categories.includes(category)).length
+                }))
+                .filter(result => result.score > 0)
+                .sort((a, b) => b.score - a.score || a.entry.index - b.entry.index)
+                .slice(0, 3)
+                .map(result => result.entry);
+        }
+
+        function displayProject(entry, opener) {
+            const card = entry.card;
+            if (!projectDialog.open) dialogOpener = opener;
+            detailTitle.textContent = entry.name;
+            detailDescription.textContent = card.querySelector('.project-info > p')?.textContent.trim() || '';
+            const image = card.querySelector('.project-img img');
+            if (image?.getAttribute('src')) {
+                detailImage.src = image.getAttribute('src');
+                detailImage.alt = image.alt;
+                detailImage.hidden = false;
+            } else {
+                detailImage.removeAttribute('src');
+                detailImage.hidden = true;
+            }
+
+            detailTechnologies.replaceChildren(...entry.technologyLabels.map(label => textElement('li', label)));
+            detailLinks.replaceChildren();
+            for (const original of card.querySelectorAll('.project-links a[href]')) {
+                const url = new URL(original.href, window.location.href);
+                if (!['https:', 'http:'].includes(url.protocol)) continue;
+                const link = textElement('a', original.textContent.trim());
+                link.href = url.href;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                detailLinks.append(link);
+            }
+            if (!detailLinks.children.length) {
+                detailLinks.append(textElement('p', 'No public demo or source link is listed for this project.'));
+            }
+
+            const related = relatedEntries(entry);
+            relatedList.replaceChildren();
+            relatedSection.hidden = related.length === 0;
+            for (const other of related) {
+                const item = document.createElement('li');
+                const link = textElement('button', other.name);
+                link.type = 'button';
+                link.addEventListener('click', () => displayProject(other, dialogOpener));
+                item.append(link);
+                relatedList.append(item);
+            }
+            if (!projectDialog.open) projectDialog.showModal();
+            detailTitle.focus({ preventScroll: true });
+            projectDialog.scrollTop = 0;
+        }
+
+        searchEntries.forEach(entry => {
+            const control = textElement('button', 'View details');
+            control.className = 'project-detail-open';
+            control.type = 'button';
+            control.setAttribute('aria-label', 'View details for ' + entry.name);
+            control.setAttribute('aria-haspopup', 'dialog');
+            control.addEventListener('click', () => displayProject(entry, control));
+            entry.card.querySelector('.project-info').append(control);
+        });
+
+        document.getElementById('project-detail-close').addEventListener('click', () => projectDialog.close());
+        projectDialog.addEventListener('close', () => {
+            detailImage.removeAttribute('src');
+            if (dialogOpener?.isConnected) dialogOpener.focus();
+            dialogOpener = null;
+        });
+    }
+
     // Animated stats are optional; their final values always remain available.
     const statNumbers = document.querySelectorAll('.stat-number');
     const statTimers = new Map();
