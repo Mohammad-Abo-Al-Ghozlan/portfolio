@@ -93,29 +93,46 @@ document.addEventListener('DOMContentLoaded', function() {
 
     mobileNavigation.addEventListener('change', () => setMenuOpen(false));
 
-    // Active nav link on scroll
-    const sections = document.querySelectorAll('section');
-    
-    window.addEventListener('scroll', function() {
-        let current = '';
-        
-        sections.forEach(section => {
-            const sectionTop = section.offsetTop;
-            const sectionHeight = section.clientHeight;
-            
-            if (pageYOffset >= sectionTop - 200) {
-                current = section.getAttribute('id');
-            }
-        });
-        
-        navItems.forEach(item => {
-            item.classList.remove('active');
-            if (item.getAttribute('href').substring(1) === current) {
-                item.classList.add('active');
-            }
-        });
-    });
-    
+    // Active nav link on scroll: keep the visual and accessible location in sync.
+    const sectionEntries = Array.from(navItems)
+        .map(link => {
+            const href = link.getAttribute('href');
+            return { link, section: href?.startsWith('#') ? document.getElementById(href.slice(1)) : null };
+        })
+        .filter(entry => entry.section);
+
+    let navigationFrame = null;
+    function updateActiveNavigation() {
+        navigationFrame = null;
+        if (!sectionEntries.length) return;
+        const offset = header.getBoundingClientRect().height + 16;
+        let current = sectionEntries[0];
+        for (const entry of sectionEntries) {
+            if (entry.section.getBoundingClientRect().top <= offset) current = entry;
+        }
+        const root = document.documentElement;
+        if (root.scrollHeight > window.innerHeight && window.scrollY + window.innerHeight >= root.scrollHeight - 2) {
+            current = sectionEntries[sectionEntries.length - 1];
+        }
+        for (const entry of sectionEntries) {
+            const active = entry === current;
+            entry.link.classList.toggle('active', active);
+            if (active) entry.link.setAttribute('aria-current', 'location');
+            else entry.link.removeAttribute('aria-current');
+        }
+    }
+
+    function scheduleNavigationUpdate() {
+        if (navigationFrame !== null) return;
+        navigationFrame = window.requestAnimationFrame(updateActiveNavigation);
+    }
+
+    window.addEventListener('scroll', scheduleNavigationUpdate, { passive: true });
+    window.addEventListener('resize', scheduleNavigationUpdate);
+    window.addEventListener('hashchange', scheduleNavigationUpdate);
+    window.addEventListener('load', scheduleNavigationUpdate);
+    updateActiveNavigation();
+
     // Theme preference: native toggle, system fallback, resilient persistence.
     const themeToggle = document.querySelector('.theme-toggle');
     const body = document.body;
