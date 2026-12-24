@@ -58,7 +58,12 @@ const expected={
   ]
 };
 test('hero is eager and project images lazy with measured intrinsic dimensions',()=>{
-  const images=Array.from(html.matchAll(/<img\b[^>]*>/g),m=>m[0]);
+  const allImages=Array.from(html.matchAll(/<img\b[^>]*>/g),m=>m[0]);
+  const deferred=allImages.filter(tag=>tag.includes('id="project-detail-image"'));
+  assert.equal(deferred.length,1);
+  assert.doesNotMatch(deferred[0],/\bsrc=/);
+  assert.match(deferred[0],/\bhidden\b/);
+  const images=allImages.filter(tag=>!deferred.includes(tag));
   assert.equal(images.length,Object.keys(expected).length);
   const seen=new Set();
   for(const tag of images){
