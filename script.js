@@ -159,6 +159,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     
     backToTop.addEventListener('click', function() {
+        document.getElementById('page-title').focus({ preventScroll: true });
         window.scrollTo({
             top: 0,
             behavior: 'smooth'
