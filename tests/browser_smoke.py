@@ -70,6 +70,17 @@ def run():
                     expect(page.locator("#contactForm")).to_have_count(1)
                     assert not page.locator("#contactForm").evaluate("(form) => form.checkValidity()")
                     expect(page.get_by_role("button", name="Continue to WhatsApp")).to_be_enabled()
+                    # Printing is for the full profile, even after project filtering.
+                    page.locator('[data-filter="mobile"]').click()
+                    page.emulate_media(media="print")
+                    assert page.locator("header").evaluate("(el) => getComputedStyle(el).display") == "none"
+                    assert page.locator(".contact-form").evaluate("(el) => getComputedStyle(el).display") == "none"
+                    assert page.locator(".project-card").evaluate_all("(cards) => cards.every(c => getComputedStyle(c).display !== 'none' && getComputedStyle(c).opacity === '1')")
+                    assert page.locator("body").evaluate("(el) => getComputedStyle(el).backgroundColor") == "rgb(255, 255, 255)"
+                    assert page.pdf(prefer_css_page_size=True).startswith(b"%PDF")
+                    page.emulate_media(media="screen")
+                    expect(page.locator(".project-card:not([hidden])")).to_have_count(1)
+
                     assert not errors, f"{size}: unexpected JS errors: {errors}"
                     context.close()
                     print(f"Portfolio browser smoke passed at {size['width']}px")

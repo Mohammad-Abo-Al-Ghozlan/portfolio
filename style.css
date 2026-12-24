@@ -1556,3 +1556,84 @@ footer {
 @media (hover: none), (pointer: coarse) {
     .cursor, .cursor-follower { display: none !important; }
 }
+
+/* Print a readable, ink-friendly professional profile, independent of screen theme. */
+@page { size: A4; margin: 14mm; }
+@media print {
+    html, body, body.dark-theme {
+        --primary-color: #173869;
+        --text-color: #111;
+        --text-color-light: #333;
+        --light-color: #fff;
+        --light-color-dark: #fff;
+        --border-color: #bbb;
+        background: white !important;
+        color: #111 !important;
+        overflow: visible;
+        font: 10.5pt/1.4 Arial, sans-serif;
+    }
+    *, *::before, *::after {
+        box-shadow: none !important;
+        text-shadow: none !important;
+        animation: none !important;
+        transition: none !important;
+    }
+    header, footer, .skip-link, .cursor, .cursor-follower, #particles-js,
+    .hero-image, .hero-buttons, .project-img, .project-search, .project-filters,
+    .project-results, .project-links, .contact-form, .back-to-top,
+    .timeline::before, .timeline-dot, .skill-progress, .underline {
+        display: none !important;
+    }
+    section, .hero {
+        min-height: auto !important;
+        height: auto !important;
+        padding: 10pt 0 !important;
+        background: white !important;
+        color: #111 !important;
+    }
+    .container { width: 100%; max-width: none; padding: 0; }
+    .hero-content, .about-content, .contact-content, .education-content,
+    .skills-content, .projects-grid, .cert-grid {
+        display: block;
+    }
+    .hero-text { text-align: left; width: 100%; padding: 0; }
+    .hero-text h1 { font-size: 23pt; }
+    .hero-text h2 { font-size: 13pt; }
+    .hero-text p { font-size: 10.5pt; }
+    .hero-text h1, .hero-text h2, .section-header h2, h3, h4 {
+        color: #111 !important;
+        background: none !important;
+        -webkit-text-fill-color: #111 !important;
+        break-after: avoid;
+    }
+    .section-header { text-align: left; margin: 4pt 0 8pt; }
+    .section-header h2 { font-size: 16pt; }
+    .reveal-left, .reveal-right, .reveal-up, .timeline-item {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+    .timeline { margin: 0; }
+    .timeline-item, .timeline-item:nth-child(odd), .timeline-item:nth-child(even) {
+        display: block; width: 100%; left: auto; right: auto;
+        padding: 0; margin: 0 0 8pt; text-align: left;
+        break-inside: avoid;
+    }
+    .timeline-date, .timeline-item:nth-child(odd) .timeline-date,
+    .timeline-item:nth-child(even) .timeline-date {
+        position: static; margin: 0 0 3pt; text-align: left;
+    }
+    .timeline-content, .project-info { padding: 4pt 0; text-align: left; }
+    .project-card, .project-card[hidden] {
+        display: block !important;
+        overflow: visible;
+        border-bottom: 1px solid #bbb;
+        border-radius: 0;
+        margin: 0 0 6pt;
+        break-inside: avoid;
+    }
+    .project-tech span { background: none; border: 1px solid #bbb; color: #333; }
+    .education-item, .cert-item, .contact-item { break-inside: avoid; }
+    .cert-item { margin: 0 0 4pt; }
+    .contact-info { width: 100%; }
+    a { color: #173869; overflow-wrap: anywhere; }
+}
