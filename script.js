@@ -116,28 +116,37 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
     
-    // Dark/Light theme toggle
+    // Theme preference: native toggle, system fallback, resilient persistence.
     const themeToggle = document.querySelector('.theme-toggle');
-    const body = document.querySelector('body');
-    
-    // Check for saved theme preference
-    if (localStorage.getItem('theme') === 'dark') {
-        body.classList.add('dark-theme');
-        themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+    const body = document.body;
+    const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+    let explicitTheme = null;
+    try {
+        const saved = localStorage.getItem('theme');
+        if (saved === 'dark' || saved === 'light') explicitTheme = saved;
+    } catch {
+        // Storage may be unavailable in private browsing or restricted contexts.
     }
-    
-    themeToggle.addEventListener('click', function() {
-        body.classList.toggle('dark-theme');
-        
-        if (body.classList.contains('dark-theme')) {
-            themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
-            localStorage.setItem('theme', 'dark');
-        } else {
-            themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
-            localStorage.setItem('theme', 'light');
-        }
+
+    function renderTheme(dark) {
+        body.classList.toggle('dark-theme', dark);
+        themeToggle.setAttribute('aria-pressed', String(dark));
+        themeToggle.innerHTML = dark
+            ? '<i class="fas fa-sun" aria-hidden="true"></i>'
+            : '<i class="fas fa-moon" aria-hidden="true"></i>';
+    }
+
+    renderTheme(explicitTheme ? explicitTheme === 'dark' : systemTheme.matches);
+    themeToggle.addEventListener('click', () => {
+        const dark = !body.classList.contains('dark-theme');
+        explicitTheme = dark ? 'dark' : 'light';
+        renderTheme(dark);
+        try { localStorage.setItem('theme', explicitTheme); } catch {}
     });
-    
+    systemTheme.addEventListener('change', event => {
+        if (!explicitTheme) renderTheme(event.matches);
+    });
+
     // Back to top button
     const backToTop = document.querySelector('.back-to-top');
     
