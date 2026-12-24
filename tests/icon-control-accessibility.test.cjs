@@ -29,13 +29,17 @@ test('back-to-top button is keyboard-operable and places focus on visible top co
   let visible = false;
   let focused = false;
   let scrolled = false;
+  const reducedMotion = {matches:false};
+  const behaviors = [];
   const document = {
     querySelector: () => ({classList:{add: () => visible=true, remove: () => visible=false},addEventListener:(name,handler)=>callbacks[name]=handler}),
     getElementById: id => {assert.equal(id, 'page-title');return {focus: options=>{assert.equal(options.preventScroll,true);focused=true;}};}
   };
-  const window = {scrollY:0,addEventListener:(name,handler)=>callbacks[name]=handler,scrollTo:options=>{assert.equal(options.top,0);assert.ok(focused);scrolled=true;}};
-  vm.runInNewContext(source,{window,document});
+  const window = {scrollY:0,addEventListener:(name,handler)=>callbacks[name]=handler,scrollTo:options=>{assert.equal(options.top,0);assert.ok(focused);behaviors.push(options.behavior);scrolled=true;}};
+  vm.runInNewContext(source,{window,document,reducedMotion});
   window.scrollY=600;callbacks.scroll();assert.ok(visible);
   callbacks.click();assert.ok(scrolled);
+  reducedMotion.matches=true;callbacks.click();
+  assert.deepEqual(behaviors,['smooth','instant']);
   window.scrollY=0;callbacks.scroll();assert.ok(!visible);
 });

@@ -31,6 +31,11 @@ def run():
                     page.goto(origin + "/", wait_until="domcontentloaded")
                     expect(page.locator("#project-results")).to_contain_text("12 projects")
                     expect(page.locator("h1")).to_be_visible()
+                    assert not page.locator("html").evaluate("(element) => element.classList.contains('motion-enabled')")
+                    assert page.locator(".stat-number").evaluate_all("(nodes) => nodes.every(node => node.textContent.trim() === node.dataset.count)")
+                    assert page.locator(".reveal-left, .reveal-right, .reveal-up").evaluate_all("(nodes) => nodes.every(node => getComputedStyle(node).opacity === '1')")
+                    expect(page.locator("#particles-js canvas")).to_have_count(0)
+
                     if size["width"] == 390:
                         menu = page.get_by_role("button", name="Toggle navigation")
                         menu.click()
@@ -63,6 +68,13 @@ def run():
                     assert not errors, f"{size}: unexpected JS errors: {errors}"
                     context.close()
                     print(f"Portfolio browser smoke passed at {size['width']}px")
+                context = browser.new_context(java_script_enabled=False, viewport={"width": 390, "height": 844})
+                context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(origin + "/") else route.abort())
+                page = context.new_page()
+                page.goto(origin + "/", wait_until="domcontentloaded")
+                expect(page.locator("h1")).to_be_visible()
+                assert page.locator(".stat-number").evaluate_all("(nodes) => nodes.every(node => node.textContent.trim() === node.dataset.count)")
+                context.close()
                 browser.close()
         finally:
             server.shutdown()
