@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+const script=read('script.js');
+const code=script.slice(script.indexOf('    // Project filtering:'),script.indexOf('    // Animate skill bars'));
+const buttons=['all','web','mobile','ecommerce','none'].map(filter=>({dataset:{filter},attrs:{},classList:{toggle(){}},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,fn){this.click=fn}}));
+const cards=['web ecommerce','mobile','webapp','ecommerce',''].map(category=>({dataset:{category}}));
+const status={};
+vm.runInNewContext(code,{document:{querySelectorAll:s=>s==='.filter-btn'?buttons:cards,getElementById:()=>status}});
+assert.equal(status.textContent,'5 projects shown');
+buttons[1].click();assert.equal(status.textContent,'1 project shown');assert.deepEqual(cards.map(c=>c.hidden),[false,true,true,true,true]);assert.equal(buttons[1].attrs['aria-pressed'],'true');assert.equal(buttons[0].attrs['aria-pressed'],'false');
+buttons[3].click();assert.equal(status.textContent,'2 projects shown');assert.deepEqual(cards.map(c=>c.hidden),[false,true,true,false,true]);
+buttons[4].click();assert.equal(status.textContent,'No projects match this category.');
+buttons[0].click();assert(cards.every(c=>!c.hidden));
+assert.match(read('index.html'),/data-filter="ecommerce"/);assert.match(read('index.html'),/id="project-results"[^>]*role="status"/);assert.match(read('style.css'),/\.project-card\[hidden\]\s*\{\s*display: none !important/);
+console.log('Project discovery: exact matching, multiple categories, pressed state, counts, empty state and reset PASS');
