@@ -102,7 +102,12 @@ def run():
                     # cursor. Changing preference cancels pending work and hides it.
                     page.emulate_media(reduced_motion="no-preference")
                     if page.evaluate("matchMedia('(hover: hover) and (pointer: fine)').matches"):
-                        page.mouse.move(30, 30)
+                        # Wait for the page's media-query change handlers, including the
+                        # scheduler reset, before simulating a fresh mouse movement.
+                        expect(page.locator("html")).to_have_class(re.compile(r"\bmotion-enabled\b"))
+                        page.bring_to_front()
+                        page.mouse.move(60, 80)
+                        page.mouse.move(90, 110, steps=3)
                         expect(page.locator("body")).to_have_class(re.compile(r"\bcursor-active\b"))
                         assert page.locator(".cursor").evaluate("(el) => el.style.transform.includes('translate3d')")
                         page.emulate_media(reduced_motion="reduce")
