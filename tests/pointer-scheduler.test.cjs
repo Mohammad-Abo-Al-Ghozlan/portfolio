@@ -1,0 +1,23 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
+test('pointer updates coalesce into one frame and cancel on motion changes',()=>{
+ const js=read('script.js');
+ const code=js.slice(js.indexOf('    let pointerFrame'),js.indexOf("    document.addEventListener('mousedown'"));
+ let rafs=0,cancels=0,pending,active=false;const events={};
+ const cursor={style:{}},cursorFollower={style:{}};
+ const reducedMotion={matches:false,addEventListener(k,fn){this.change=fn}},finePointer={matches:true,addEventListener(){}};
+ const document={body:{classList:{add(){active=true},remove(){active=false}}},addEventListener(k,fn){events[k]=fn},documentElement:{addEventListener(k,fn){events[k]=fn}}};
+ const window={requestAnimationFrame(fn){rafs++;pending=fn;return rafs},cancelAnimationFrame(){cancels++;pending=null},addEventListener(){}};
+ vm.runInNewContext(code,{document,window,cursor,cursorFollower,reducedMotion,finePointer});
+ events.pointermove({pointerType:'mouse',clientX:1,clientY:2});
+ events.pointermove({pointerType:'mouse',clientX:3,clientY:4});
+ assert.equal(rafs,1);pending();
+ assert.equal(cursor.style.transform,'translate3d(3px, 4px, 0) translate(-50%, -50%)');
+ assert.equal(cursorFollower.style.transform,cursor.style.transform);
+ assert.equal(active,true);
+ events.pointermove({pointerType:'mouse',clientX:5,clientY:6});
+ reducedMotion.matches=true;reducedMotion.change();assert.equal(cancels,1);assert.equal(active,false);
+ events.pointermove({pointerType:'mouse',clientX:7,clientY:8});assert.equal(rafs,2);
+});

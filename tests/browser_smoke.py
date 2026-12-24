@@ -2,6 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import re
 from threading import Thread
 from playwright.sync_api import expect, sync_playwright
 
@@ -97,6 +98,21 @@ def run():
                     copy.click()
                     expect(page.locator("#project-swisslife-lb .project-share-status")).to_have_text("Project link copied.")
                     assert page.evaluate("navigator.clipboard.readText()") == origin + "/#project-swisslife-lb"
+                    # When motion is enabled, mouse events activate a compositor-positioned
+                    # cursor. Changing preference cancels pending work and hides it.
+                    page.emulate_media(reduced_motion="no-preference")
+                    if page.evaluate("matchMedia('(hover: hover) and (pointer: fine)').matches"):
+                        # Wait for the page's media-query change handlers, including the
+                        # scheduler reset, before simulating a fresh mouse movement.
+                        expect(page.locator("html")).to_have_class(re.compile(r"\bmotion-enabled\b"))
+                        page.bring_to_front()
+                        page.mouse.move(60, 80)
+                        page.mouse.move(90, 110, steps=3)
+                        expect(page.locator("body")).to_have_class(re.compile(r"\bcursor-active\b"))
+                        assert page.locator(".cursor").evaluate("(el) => el.style.transform.includes('translate3d')")
+                        page.emulate_media(reduced_motion="reduce")
+                        expect(page.locator("body")).not_to_have_class(re.compile(r"\bcursor-active\b"))
+                        expect(page.locator(".cursor")).to_be_hidden()
                     assert not errors, f"{size}: unexpected JS errors: {errors}"
                     context.close()
                     print(f"Portfolio browser smoke passed at {size['width']}px")

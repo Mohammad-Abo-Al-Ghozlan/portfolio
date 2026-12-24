@@ -8,18 +8,37 @@ document.addEventListener('DOMContentLoaded', function() {
     const cursor = document.querySelector('.cursor');
     const cursorFollower = document.querySelector('.cursor-follower');
     
-    document.addEventListener('mousemove', function(e) {
+    let pointerFrame = null;
+    let pointerX = 0;
+    let pointerY = 0;
+
+    function resetPointer() {
+        if (pointerFrame !== null) window.cancelAnimationFrame(pointerFrame);
+        pointerFrame = null;
+        document.body.classList.remove('cursor-active');
+    }
+
+    function paintPointer() {
+        pointerFrame = null;
         if (reducedMotion.matches || !finePointer.matches) return;
-        cursor.style.left = e.clientX + 'px';
-        cursor.style.top = e.clientY + 'px';
-        
-        setTimeout(function() {
-            if (reducedMotion.matches || !finePointer.matches) return;
-            cursorFollower.style.left = e.clientX + 'px';
-            cursorFollower.style.top = e.clientY + 'px';
-        }, 100);
-    });
-    
+        // Compositor-friendly transforms; one write per animation frame.
+        const position = `translate3d(${pointerX}px, ${pointerY}px, 0) translate(-50%, -50%)`;
+        cursor.style.transform = position;
+        cursorFollower.style.transform = position;
+        document.body.classList.add('cursor-active');
+    }
+
+    document.addEventListener('pointermove', event => {
+        if (event.pointerType !== 'mouse' || reducedMotion.matches || !finePointer.matches) return;
+        pointerX = event.clientX;
+        pointerY = event.clientY;
+        if (pointerFrame === null) pointerFrame = window.requestAnimationFrame(paintPointer);
+    }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', resetPointer);
+    window.addEventListener('blur', resetPointer);
+    reducedMotion.addEventListener('change', resetPointer);
+    finePointer.addEventListener('change', resetPointer);
+
     document.addEventListener('mousedown', function() {
         if (reducedMotion.matches || !finePointer.matches) return;
         cursor.style.width = '15px';
